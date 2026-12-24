@@ -74,15 +74,6 @@ return {
                         "and/or make them",
                         "count as something!"
                     },
-                    {
-                        "NOTE TO OTHER DEVS (TBD before final release)",
-                        "It is VITAL to the mechanic",
-                        "that these hats are badly",
-                        "drawn on purpose! Get your",
-                        "least artistic coder to",
-                        "freehand them on their phone",
-                        "or something. I'm serious!"
-                    }
                 }
             }
         },
