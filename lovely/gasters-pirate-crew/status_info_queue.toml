@@ -1,0 +1,36 @@
+[manifest]
+version = "1.0.0"
+dump_lua = true
+priority = 0
+
+[[patches]]
+[patches.pattern]
+target = '''functions/common_events.lua'''
+pattern = '''if first_pass and not (_c.set == 'Edition') and badges then'''
+position = 'before'
+payload = '''
+if not hide_desc and card and card.ability and card.ability.crcr_wdg_statuses and (not card.area or not card.area.config.collection) then
+	for _, key in ipairs(card.ability.crcr_wdg_statuses) do
+		G.P_CENTERS[key]:loc_vars(info_queue, card, true)
+	end
+end
+
+if not hide_desc and _c.set == "crcr_wdg_Potion" and _c.config.status then
+	info_queue[#info_queue + 1] = G.P_CENTERS[_c.config.status]
+end
+
+if not hide_desc and _c.set == "crcr_wdg_Status" and card and card.area and card.area.config.collection then
+	local max_level_state = type(_c.can_overlevel) == "boolean" and (_c.can_overlevel and 1 or 2) or 3
+	-- can overlevel
+	-- cannot overlevel
+	-- maybe overlevel
+	if max_level_state == 3 then
+		info_queue[#info_queue + 1] = {set = "Other", key = "crcr_wdg_max_level_maybe", vars = {_c.max_level}}
+	else
+		info_queue[#info_queue + 1] = {set = "Other", key = "crcr_wdg_max_level", vars = {_c.max_level, _c.can_overlevel and "" or "'t"}}
+	end
+end
+'''
+match_indent = true
+
+

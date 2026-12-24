@@ -1,0 +1,135 @@
+[manifest]
+version = "1.0.0"
+priority = -2
+
+# Initialize keys
+[[patches]]
+[patches.pattern]
+target = 'game.lua'
+position = 'after'
+pattern = '''self.GAME.selected_back_key = selected_back'''
+payload = '''
+CrissCross.init_keys(self.GAME)
+'''
+match_indent = true
+
+# Make hand disappear in gateway select or custom shops
+[[patches]]
+[patches.pattern]
+target = 'cardarea.lua'
+position = 'after'
+pattern = '''(self.config.type == 'hand' and state == G.STATES.SMODS_BOOSTER_OPENED) or'''
+payload = '''
+(self.config.type == 'hand' and ({[G.STATES.KEYS_GATEWAY_SELECT]=1, [G.STATES.KEYS_CUSTOM_SHOP]=1})[state]) or
+'''
+match_indent = true
+
+# Check if the shop exists before snapping to it
+[[patches]]
+[patches.pattern]
+target = 'game.lua'
+position = 'at'
+pattern = '''G.CONTROLLER:snap_to({node = G.shop:get_UIE_by_ID('next_round_button')})'''
+payload = '''
+if G.shop then G.CONTROLLER:snap_to({node = G.shop:get_UIE_by_ID('next_round_button')}) end
+'''
+match_indent = true
+
+# Check if the shop exists before snapping to it
+[[patches]]
+[patches.pattern]
+target = 'functions/button_callbacks.lua'
+position = 'at'
+pattern = '''G.CONTROLLER:snap_to({node = G.shop:get_UIE_by_ID('next_round_button')})'''
+payload = '''
+if G.shop then G.CONTROLLER:snap_to({node = G.shop:get_UIE_by_ID('next_round_button')}) end
+'''
+match_indent = true
+
+# kill gateway select when quitting to main menu
+[[patches]]
+[patches.pattern]
+target = 'game.lua'
+position = 'after'
+pattern = '''        if self.deck_preview then self.deck_preview:remove(); self.deck_preview = nil end
+        if self.shop then self.shop:remove(); self.shop = nil end'''
+payload = '''
+if self.gateway_select then self.gateway_select:remove(); self.gateway_select = nil end
+'''
+match_indent = true
+
+# consumables can be used in custom shops
+[[patches]]
+[patches.pattern]
+target = 'card.lua'
+position = 'at'
+pattern = '''if G.STATE == G.STATES.SELECTING_HAND or G.STATE == G.STATES.TAROT_PACK or G.STATE == G.STATES.SPECTRAL_PACK or G.STATE == G.STATES.PLANET_PACK or G.STATE == G.STATES.SMODS_BOOSTER_OPENED then'''
+payload = '''
+if G.STATE == G.STATES.SELECTING_HAND or G.STATE == G.STATES.TAROT_PACK or G.STATE == G.STATES.SPECTRAL_PACK or G.STATE == G.STATES.PLANET_PACK or G.STATE == G.STATES.SMODS_BOOSTER_OPENED or G.STATE == G.STATES.KEYS_CUSTOM_SHOP then
+'''
+match_indent = true
+
+# check when currently drawing cards
+[[patches]]
+[patches.pattern]
+target = '''functions/state_events.lua'''
+position = 'after'
+pattern = '''if G.GAME.facing_blind then G.GAME.current_round.any_hand_drawn = true end'''
+payload = '''
+G.crcr_drawing_cards = false
+'''
+match_indent = true
+
+# adds a keys tab to run_info
+[[patches]]
+[patches.pattern]
+target = "functions/UI_definitions.lua"
+pattern = '''{
+    label = localize('b_vouchers'),
+    tab_definition_function = G.UIDEF.used_vouchers,
+},'''
+match_indent = true
+position = "after"
+payload = '''
+{
+    label = localize('b_crcr_keys_consumables_cards'),
+    tab_definition_function = CrissCross.KEYS.create_UIBox_used_keys,
+    crcr_keys_dont_appear = G and G.GAME and G.GAME.crcr_enabled_mechanics and not G.GAME.crcr_enabled_mechanics.keys or nil
+},
+'''
+
+# Ethereals sell for nothing
+[[patches]]
+[patches.pattern]
+target = 'card.lua'
+position = 'before'
+pattern = '''self.sell_cost = math.max(1, math.floor(self.cost/2)) + (self.ability.extra_value or 0)'''
+payload = '''
+if self.edition and self.edition.key == "e_crcr_ethereal" then self.sell_cost = 0; return true end
+'''
+match_indent = true
+
+
+# Ethereals don't block, pt 1
+[[patches]]
+[patches.pattern]
+target = 'functions/common_events.lua'
+position = 'after'
+pattern = '''card:set_edition(edition)'''
+payload = '''
+if edition == "e_crcr_ethereal" and not next(SMODS.find_card(self.config.center.key, true)) then
+    G.GAME.used_jokers[self.config.center.key] = nil
+end
+'''
+match_indent = true
+
+# Ethereals don't block, pt 2
+[[patches]]
+[patches.pattern]
+target = 'card.lua'
+position = 'at'
+pattern = '''if self.config.center.key then'''
+payload = '''
+if self.config.center.key and not (self.edition and self.edition.key == "e_crcr_ethereal") then
+'''
+match_indent = true

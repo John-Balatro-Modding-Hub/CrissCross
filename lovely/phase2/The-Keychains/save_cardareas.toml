@@ -1,0 +1,19 @@
+[manifest]
+version = "1.0.0"
+priority = 1
+
+# Save saved cardareas to save file
+[[patches]]
+[patches.pattern]
+target = 'functions/misc_functions.lua'
+position = 'after'
+pattern = '''local cardAreas = {}'''
+payload = '''
+for k, v in pairs(G) do
+    if string.sub(k, 1, 10) == "load_shop_" then
+        cardAreas[string.sub(k, 6)] = v
+        break
+    end
+end
+'''
+match_indent = true

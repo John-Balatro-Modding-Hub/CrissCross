@@ -1,0 +1,15 @@
+{
+  "id": "criss_cross",
+  "name": "CrissCross",
+  "author": ["Balatro Modding Community"],
+  "description": "Modding event mod",
+  "prefix": "crcr",
+  "main_file": "main.lua",
+  "priority": -100,
+  "badge_colour": "ac3232",
+  "version": "1.0.0",
+  "dependencies": [
+    "Steamodded(>=26.1223.0)"
+  ],
+  "icon_path": "core/modicon.png",
+}

@@ -1,0 +1,103 @@
+[manifest]
+version = "0.1.0"
+dump_lua = true
+priority = 0
+
+### ==================== ###
+#        GAME STATE        #
+### ==================== ###
+
+## Add gamestates
+## Game:set_globals()
+[[patches]]
+[patches.pattern]
+target = "globals.lua"
+pattern = "self.STATES = {    "
+position = 'after'
+payload = '''
+    CRCR_WDG_BREW_STATION = 6.66e66,
+    CRCR_WDG_BREW_GAME = 1997.1225,
+'''
+match_indent = true
+
+## State update
+## Game:update()
+[[patches]]
+[patches.pattern]
+target = "game.lua"
+pattern = '''
+if self.STATE == self.STATES.GAME_OVER then
+    self:update_game_over(dt)
+end
+'''
+position = 'before'
+payload = '''
+if self.STATE == self.STATES.CRCR_WDG_BREW_STATION then
+    self:update_crcr_wdg_brew_station(dt)
+end
+
+if self.STATE == self.STATES.CRCR_WDG_BREW_GAME then
+    self:update_crcr_wdg_brew_game(dt)
+end
+'''
+match_indent = true
+
+## Hide hand card area (Thanks n)
+## CardArea:draw()
+[[patches]]
+[patches.pattern]
+target = "cardarea.lua"
+pattern = "(self.config.type == 'deck' and self ~= G.deck) or"
+position = "before"
+payload = '''
+(self.config.type == 'hand' and (state == G.STATES.CRCR_WDG_BREW_STATION or state == G.STATES.CRCR_WDG_BREW_GAME)) or'''
+match_indent = true
+
+
+### ==================== ###
+#            UI            #
+### ==================== ###
+
+## Make consumables hide the brewery properly
+## G.FUNCS.use_card()
+[[patches]]
+[patches.pattern]
+target = "functions/button_callbacks.lua"
+pattern = '''if G.shop and not G.shop.alignment.offset.py then'''
+position = 'before'
+payload = '''
+if G.crcr_wdg_brewery and not G.crcr_wdg_brewery.alignment.offset.py then
+    G.crcr_wdg_brewery.alignment.offset.py = G.crcr_wdg_brewery.alignment.offset.y
+    G.crcr_wdg_brewery.alignment.offset.y = G.ROOM.T.y + 39
+end
+'''
+match_indent = true
+
+## G.FUNCS.use_card()
+[[patches]]
+[patches.pattern]
+target = "functions/button_callbacks.lua"
+pattern = '''if G.shop then 
+  G.shop.alignment.offset.y = G.shop.alignment.offset.py'''
+position = 'before'
+payload = '''
+if G.crcr_wdg_brewery then
+    G.crcr_wdg_brewery.alignment.offset.y = G.crcr_wdg_brewery.alignment.offset.py
+    G.crcr_wdg_brewery.alignment.offset.py = nil
+end
+'''
+match_indent = true
+
+## Delete brewery
+## Game:update_shop()
+[[patches]]
+[patches.pattern]
+target = "game.lua"
+pattern = '''G.shop.alignment.offset.y = -5.3'''
+position = 'before'
+payload = '''
+if G.crcr_wdg_brewery then G.crcr_wdg_brewery:remove(); G.crcr_wdg_brewery = nil end
+if G.crcr_wdg_ingredients then G.crcr_wdg_ingredients:remove(); G.crcr_wdg_ingredients = nil end
+'''
+match_indent = true
+

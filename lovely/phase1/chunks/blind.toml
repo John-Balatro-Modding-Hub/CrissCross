@@ -1,0 +1,130 @@
+[manifest]
+version = "1.0.0"
+dump_lua = true
+priority = 0
+
+[[patches]]
+[patches.pattern]
+target = '''blind.lua'''
+pattern = '''if not reset and obj.set_blind and type(obj.set_blind) == 'function' then'''
+position = 'before'
+payload = '''
+CrissCross.chunks.set_blind(reset, obj)
+'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = '''functions/button_callbacks.lua'''
+pattern = '''ease_chips(0)'''
+position = 'after'
+payload = '''
+G.E_MANAGER:add_event(Event({
+	trigger = 'immediate',
+	func = function()
+		CrissCross.chunks.releaseScoring()
+		return true
+	end
+}))
+'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = '''game.lua'''
+pattern = '''G.STATE = G.STATES.NEW_ROUND'''
+position = 'after'
+payload = '''
+CrissCross.chunks.checkEndBypass()
+'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = '''functions/state_events.lua'''
+pattern = '''
+add_round_eval_row({dollars = G.GAME.blind.dollars, name='blind1', pitch = pitch})
+pitch = pitch + 0.06
+'''
+position = 'at'
+payload = '''
+CrissCross.chunks.check_dollar_bonus()
+add_round_eval_row({dollars = G.GAME.blind.dollars, name='blind1', pitch = pitch})
+pitch = pitch + 0.06
+pitch = CrissCross.chunks.do_rewards(pitch)
+'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = '''functions/common_events.lua'''
+pattern = '''
+elseif string.find(config.name, 'tag') then
+'''
+position = 'before'
+payload = '''
+elseif config.name == "chunks_custom" then
+	config.row(config, left_text, scale)
+'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = '''functions/button_callbacks.lua'''
+pattern = '''
+SMODS.money_from_cashout = true
+'''
+position = 'before'
+payload = '''
+CrissCross.chunks.payout()
+'''
+match_indent = true
+
+# [[patches]]
+# [patches.pattern]
+# target = '''functions/button_callbacks.lua'''
+# pattern = '''
+# G.STATE = G.STATES.SHOP
+# '''
+# position = 'after'
+# payload = '''
+# CrissCross.chunks.override_shop()
+# '''
+# match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = '''functions/UI_definitions.lua'''
+pattern = '''
+{n=G.UIT.O, config={object = DynaText({string = {{ref_table = G.GAME.current_round, ref_value = 'dollars_to_be_earned'}}, colours = {G.C.MONEY},shadow = true, rotate = true, bump = true, silent = true, scale = 0.45}),id = 'dollars_to_be_earned'}},
+'''
+position = 'after'
+payload = '''
+CrissCross.chunks.blind_reward_ui(),
+'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = '''functions/UI_definitions.lua'''
+pattern = '''
+else
+  blind_text[#blind_text + 1] =
+'''
+position = 'before'
+payload = '''
+CrissCross.chunks.alt_blind_popup(blind_text[#blind_text], blind)
+'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = '''functions/button_callbacks.lua'''
+pattern = '''
+G.blind_prompt_box:remove()
+'''
+position = 'after'
+payload = '''
+CrissCross.chunks.blind_select(e)
+'''
+match_indent = true

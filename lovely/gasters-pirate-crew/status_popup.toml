@@ -1,0 +1,55 @@
+[manifest]
+version = "1.0.0"
+dump_lua = true
+priority = 0
+
+[[patches]]
+[patches.pattern]
+target = '''card.lua'''
+pattern = '''Node.hover(self)'''
+position = 'before'
+payload = '''
+if self.ability.crcr_wdg_statuses and next(self.ability.crcr_wdg_statuses) then
+	if self.area and self.area.config.collection then
+	else
+		self.config.crcr_wdg_status_popup = G.UIDEF.crcr_wdg_status_popup(self)
+		self.config.crcr_wdg_status_popup_config = self:align_status_popup()
+	end
+end
+'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = '''functions/button_callbacks.lua'''
+pattern = '''e.children.info = UIBox{'''
+position = 'before'
+payload = '''local flip = CrissCross.WingGaster.selected_card and CrissCross.WingGaster.selected_card.ability and next(CrissCross.WingGaster.selected_card.ability.crcr_wdg_statuses) and not (CrissCross.WingGaster.selected_card.area and CrissCross.WingGaster.selected_card.area.config.collection)'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = '''functions/button_callbacks.lua'''
+pattern = '''config = (not e.config.ref_table or not e.config.ref_table[1].config.card_pos or e.config.ref_table[1].config.card_pos > G.ROOM.T.w*0.4) and'''
+position = 'at'
+payload = '''config = (not e.config.ref_table or not e.config.ref_table[1].config.card_pos or ((not flip and e.config.ref_table[1].config.card_pos > G.ROOM.T.w*0.4) or (flip and e.config.ref_table[1].config.card_pos < G.ROOM.T.w*0.4))) and'''
+match_indent = true
+
+
+[[patches]]
+[patches.pattern]
+target = '''engine/node.lua'''
+pattern = '''G.FUNCS.show_infotip(self.children.h_popup.UIRoot.children[1])'''
+position = 'before'
+payload = '''CrissCross.WingGaster.selected_card = self'''
+match_indent = true
+
+
+[[patches]]
+[patches.pattern]
+target = '''engine/node.lua'''
+pattern = '''G.FUNCS.show_infotip(self.children.h_popup.UIRoot.children[1])'''
+position = 'after'
+payload = '''CrissCross.WingGaster.selected_card = nil'''
+match_indent = true
+

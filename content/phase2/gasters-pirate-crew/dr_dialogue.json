@@ -1,0 +1,273 @@
+{
+	"intro": [
+		[
+			"* Welcome to our credits page!"
+		],[
+			"* As well as the usual DELTARUNE",
+			"  controls, you can press Tab to",
+			"  switch between Light and Dark."
+		],[
+			"* Now, feel free to walk about",
+			"  and talk to the Devs!"
+	]],
+	"elle": [
+		[
+			"* chips ahoyeth, land"
+		],[
+			"* lubbers."
+		],[
+			"* what did you think i was gonna",
+			"  say, huh?"
+		],[
+			"* aaanyways, we're slimestuff!",
+			"* we're a plural system of at",
+			"  least a dozen members now."
+		],[
+			"* i'm elle though. use she/it",
+			"  when referring to me, please!"
+		],[
+			"* we like making weird things",
+			"  that don't feel like balatro..."
+		],[
+			"* like this entire credits page,",
+			"  recreating some of deltarune's",
+			"  overworld in under 12 hours!"
+		],[
+			"* ...and i also made most of the",
+			"  code for a certain legendary~"
+		],[
+			"* if you've played corru.observer,",
+			"  i'm sure you'll recognise it!"
+		],[
+			"* we had the original idea for",
+			"  statuses in our own mod,",
+			"  mallatro."
+		],[
+			"* i then suggested we expand the",
+			"  idea into a full mechanic for",
+			"  this event."
+		],[
+			"* also i pushed rly hard for",
+			"  using endacopia's fishing game",
+			"  for the minigame"
+		],[
+			"* though the actual implementation",
+			"  was done by alexi and foo lol"
+		],[
+			"* some of \"my\" shaders weren't",
+			"  made by me, like the starry one.",
+			"* that was made by @cloudsbelow!"
+		],[
+			"* ...now, i hope you enjoy the",
+			"  rest of the mod. it was rly fun",
+			"  to participate in!"
+		],[
+			"* (even if it stressed us out",
+			"  like crazy, and burnt us out on",
+			"  balatro modding...)"
+		],[
+			"* ...yeah i'm 100% taking a break",
+			"  from balatro modding after this"
+		],[
+			"* so don't expect mallatro",
+			"  progress for quite a while lol"
+	]],
+	"azazel": [
+		[
+			"* Hey, I'm Azazel.",
+			"* You have probably seen me",
+			"  before."
+		],[
+			"* My role in this jam was rather",
+			"  small."
+		],[
+			"* Just helping things keep going",
+			"  along and some ideas that I",
+			"  gave."
+		],[
+			"* The original status, Burns, was",
+			"  my idea, first used in mallatro."
+		],[
+			"* You should play that.",
+			"* It has Feri in it."
+		],[
+			"* me and elle are very normal.",
+			"* trust."
+	]],
+	"alexi": [
+		[
+			"* haiiiii i'm alexi",
+			"* i'm part of a plural system",
+			"  with tsen"
+		],[
+			"* i came up with the idea of",
+			"  having the potion making",
+			"  minigame!"
+		],[
+			"* i also did a lot of concept art",
+			"  and ui shit for it. and the",
+			"  cauldron art!!!"
+		],[
+			"* (except the animation and spoon)"
+		],[
+			"* i did come up with a lot of",
+			"  ideas, especially in phase 2"
+		],[
+			"* though unlike most jams i've",
+			"  done, i did much more art",
+			"  than code"
+		],[
+			"* i at first beat myself up a lot",
+			"  over how little code i did,"
+		],[
+			"* when everyone else was doing",
+			"  insane shit around me"
+		],[
+			"* but, upon looking at the art",
+			"  i've done, i'm still proud of",
+			"  what i did."
+		],[
+			"* including a good amount of the",
+			"  art for this Fucking Awesome",
+			"  Pirate Ship"
+		],[
+			"* i was under such insane amounts",
+			"  of stress during this whole jam"
+		],[
+			"* ...that doing anything at all",
+			"  is something to be proud of"
+		],[
+			"* i hope you all enjoy what i",
+			"  made as much as i do."
+		],[
+			"* . . ."
+		],[
+			"* anyways i remember your'e",
+			"  genocides"
+	]],
+	"tsen": [
+		[
+			"* hey."
+		],[
+			"* i'm tsen. part of a plural",
+			"  system alongside alexi."
+		],[
+			"* i did a small amount of things",
+			"  in phase 2, most notably..."
+		],[
+			"* ...parts of the very ship",
+			"  you're standing on right now."
+		],[
+			"* also i coded myself. that's",
+			"  kinda neat i think"
+		],[
+			"* that's all i have to say really",
+			"* also try giving me every single", 
+			"  status you can. just cause"
+	]],
+	"foo": [
+		[
+			"* Hello! I'm Foo54!"
+		],[
+			"* I did all of our teams API work",
+			"  for the statuses, potions, and",
+			"  minigame."
+		],[
+			"* I also made our tutorial",
+			"  and all the ui, but the first",
+			"  brewery area."
+		],[
+			"* aiko made the status effects",
+			"  do things though"
+		],[
+			"* Unfortunately I wasn't able to",
+			"  do much during phase2, since by",
+			"  the time your reading this,"
+		],[
+			"* I'm in Provo, Utah serving a",
+			"  mission for The Church of Jesus",
+			"  Christ and Latter Day Saints."
+		],[
+			"* I won't even get to see this mod",
+			"  for 2 years lol"
+		],[
+			"* Anyway you should check out",
+			"  my mod, SynthB :3"
+	]],
+	"aiko": [
+		["* hey!"],
+		["* it's me!"],
+		["* it's aikoyori!"],
+		[
+			"* and I am in this event too!"
+		],
+		[
+			"* I'm gonna be honest, this",
+			"  event made me realise"
+		],
+		[
+			"* that I have a lot of things",
+			"  to do outside of coding."
+		],
+		[
+			"* including something that is",
+			"  probably due like tomorrow"
+		],
+		[
+			"* about the team...",
+			"* I think all of the people",
+			"  in this team are cracked"
+		],
+		[
+			"* solely because of this",
+			"  boat i'm standing on"
+		],
+		[
+			"* I get to stand for once",
+			"  in one of these",
+			"  like how cool is that?"
+		],
+		[
+			"* as for me, I did some code",
+			"  here and there",
+			"* not much to write home about"
+		],
+		[
+			"* you might have seen some",
+			"  stuff that I drew here too."
+		],
+		[
+			
+			"* nobody said coders can't",
+			"  draw am I right?"
+		],
+		[
+			
+			"* anyway that's a wrap from me",
+			"  mainly because I need to",
+			"  go do something"
+		],
+		[
+			
+			"* mainly finishing my mod,",
+			"  Aikoyori's Shenanigans"
+		],
+		[
+			"* you should go play it",
+			"  when you finish playing this"
+		],
+		[
+			"* Wait oh shit",
+			"* Was I supposed to say",
+			"  all that in Pirate Speak?"
+		],
+		[
+			"* Welp too bad!",
+			"* I'm not redoing allat"
+		],
+		[
+			"* I'm gonna go do 67",
+			"  Verity out of here."
+		]
+	]
+}

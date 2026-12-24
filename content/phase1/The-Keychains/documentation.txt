@@ -1,0 +1,67 @@
+CrissCross.KEYS contains all of our stuff.
+
+If you're not The Keychains, you can create shops like this:
+CrissCross.KEYS.Shop{
+    key = "your_key",
+    order = 0,
+    autogen_gateway = {
+        pos = {x = 0, y = 0},
+        atlas = "your_atlas_for_gateways",
+        autogen_key = {
+            pos = {x = 0, y = 0} --only needed if the key and gateway have different atlas positions.
+            atlas = "your_atlas_for_keys",
+            autogen_consumable = {
+                pos = {x = 0, y = 0} --again only needed if positions differ
+                atlas = "your_atlas_for_consumables"
+            }
+        }
+    },
+    update = function(self, dt)
+        --Your code will go here. Once the player is in the shop, you have to handle it.
+    end
+}
+If you are The Keychains, the atlas parts are irrelevant for static sprites, as the default atlas is our atlas.
+If you're The Keychains using an animated sprite, you should probably define the position in autogen_key within autogen_gateway.
+If the position is the same and the atlas is irrelevant, you can omit autogen_key entirely; same goes for autogen_consumable within autogen_key.
+
+For making shops, we do provide some helper functions at the bottom of aaaaa_lib.lua. It's recommended to return the output of CrissCross.KEYS.shop_shell for visual consistency
+
+This should rarely if ever be needed, but you can also directly create Gateways, Keys, and Key Consumables.
+Note that Shops automatically make Gateways, which automatically make Keys, which automatically make Key Consumables.
+(Provided that autogen_gateway, autogen_key, and autogen_consumable respectively are true. For the first the second is true unless overwritten: same goes for the second and third.)
+If you do need to, they're made like this:
+CrissCross.KEYS.Gateway{
+    key = "your_key",
+    order = 0,
+    pos = {x = 0, y = 0}
+    autogen_key = true --set to a table to overwrite arguments to CrissCross.KEYS.Key. Atlas position is same as the gateway's atlas position by default. Uses SMODS.merge_defaults
+}
+CrissCross.KEYS.Key{
+    key = "your_key"
+    order = 0,
+    pos = {x = 0, y = 0},
+    usage_priority = 0, --When multiple Keys open one Gateway, the one with the highest usage_priority is consumed.
+    compatible_gateways = function(self) --Return a numerically indexed list of gateways that this Key allows you to enter.
+        return {[1] = "crisscrossgateway_"..self.mod.prefix.."_"..self.original_key} --default behavior
+    end
+}
+You don't need me to tell you how to make a consumable.
+Details you might want to know:
+The set is crcr_keys_consumables.
+use normally does this:
+use = function(self, card, area, copier)
+    G.GAME.crisscross_keys = G.GAME.crisscross_keys or {}
+    table.insert(G.GAME.crisscross_keys, card.ability.extra.key_key)
+    table.sort(G.GAME.crisscross_keys, function(a, b)
+        return CrissCross.KEYS.Keys[a].order < CrissCross.KEYS.Keys[b].order
+    end)
+end
+All of the keys use the same description with loc_vars. Here's how that's handled:
+loc_vars = function(self,info_queue,card)
+    return {vars = {localize({type = "name_text", set = "CrissCross_Keys", key = card.ability.extra.key_key}),
+    localize({type = "name_text", set = "CrissCross_Gateways", key = card.ability.extra.gateway_key})}, key = "c_crcr_keys_key_consumable_generic"}
+end
+Note that card.ability.extra.key_key is the key of the key that this key consumable gives you, while card.ability.extra.gateway_key is the key of the gateway that that key opens.
+
+Object prefixes for shops, gateways, and keys are crisscrossshop, crisscrossgateway, and crisscrosskey respectively.
+Keys are 71x95, while Gateways are 128x128. Localization for Keys is in descriptions.CrissCross_Keys, and localization for Gateways is in descriptions.CrissCross_Gateways.

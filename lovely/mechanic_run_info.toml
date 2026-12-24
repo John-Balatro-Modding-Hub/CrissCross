@@ -1,0 +1,21 @@
+[manifest]
+version = "1.0.0"
+dump_lua = true
+priority = 0
+
+# adds the satellite tab
+[[patches]]
+[patches.pattern]
+target = "functions/UI_definitions.lua"
+pattern = '''{
+    label = localize('b_vouchers'),
+    tab_definition_function = G.UIDEF.used_vouchers,
+},'''
+match_indent = true
+position = "after"
+payload = '''
+{
+    label = localize('b_crcr_mechanics'),
+    tab_definition_function = CrissCross.create_UIBox_current_mechanics,
+},
+'''

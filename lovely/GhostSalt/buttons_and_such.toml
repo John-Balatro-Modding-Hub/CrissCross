@@ -1,0 +1,108 @@
+[manifest]
+version = "1.0.0"
+dump_lua = true
+priority = 0
+
+[[patches]]
+[patches.pattern]
+target = '=[SMODS _ "src/card_draw.lua"]'
+pattern = 'if self.children.use_button and self.highlighted then self.children.use_button:draw() end'
+position = 'before'
+payload = '''
+if self.children.crcr_inspect_die_button then
+    if self.highlighted then
+        self.children.crcr_inspect_die_button.states.visible = true
+        self.children.crcr_inspect_die_button:draw()
+    else
+        self.children.crcr_inspect_die_button.states.visible = false
+    end
+end'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = 'card.lua'
+pattern = '''if self.ability.consumeable or self.ability.set == 'Joker' or (self.area and self.area == G.pack_cards) then'''
+position = 'before'
+payload = '''
+if self.ability.set == "crcr_Die" then
+    if self.highlighted and self.area and self.area.config.type ~= 'shop' and not self.area.config.collection then
+        self.children.use_button = UIBox{
+            definition = G.UIDEF.crcr_die_sell_button(self), 
+            config = { align = "cr", offset = { x = -0.4, y = 0 }, parent = self }
+        }
+        self.children.crcr_inspect_die_button = UIBox {
+            definition = G.UIDEF.crcr_die_inspect_button(self),
+            config = {
+                align = "bm",
+                offset = { x = 0, y = 0 },
+                major = self,
+                bond = "Weak",
+                parent = self
+            }
+        }
+    elseif self.area and self.area.config.crcr_weighted_selectable then
+        if self.children.use_button then
+            self.children.use_button:remove()
+            self.children.use_button = nil
+        end
+        if self.crcr_die_weighted_selected then
+            self.children.crcr_inspect_die_button = UIBox {
+                definition = G.UIDEF.crcr_die_weighted_deselect_button(self),
+                config = {
+                    align = "bm",
+                    offset = { x = 0, y = 0 },
+                    major = self,
+                    bond = "Weak",
+                    parent = self
+                }
+            }
+        else
+            self.children.crcr_inspect_die_button = UIBox {
+                definition = G.UIDEF.crcr_die_weighted_select_button(self),
+                config = {
+                    align = "bm",
+                    offset = { x = 0, y = 0 },
+                    major = self,
+                    bond = "Weak",
+                    parent = self
+                }
+            }
+        end
+    elseif self.children.use_button then
+        self.children.use_button:remove()
+        self.children.use_button = nil
+    end
+end
+'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = 'card.lua'
+pattern = '''if (G.SETTINGS.tutorial_complete or G.GAME.pseudorandom.seed ~= 'TUTORIAL' or G.GAME.round_resets.ante > 1) and'''
+position = 'before'
+payload = '''
+if (G.SETTINGS.tutorial_complete or G.GAME.pseudorandom.seed ~= 'TUTORIAL' or G.GAME.round_resets.ante > 1) and
+    self.area and
+    self.area.config.type == 'title' and
+    self.ability.set == "crcr_Die" and
+    not SMODS.is_eternal(self, {from_sell = true}) then
+    return true
+end
+'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = 'functions/button_callbacks.lua'
+pattern = '''G.jokers:emplace(c1)'''
+position = 'at'
+payload = '''
+if c1.ability.set == "crcr_Die" then
+    G.crcr_dice_area:emplace(c1)
+else
+    G.jokers:emplace(c1)
+end
+'''
+match_indent = true

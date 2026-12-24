@@ -1,0 +1,24 @@
+[manifest]
+version = "1.0.0"
+dump_lua = true
+priority = -1
+
+[[patches]]
+[patches.pattern]
+target = '''=[SMODS _ "src/utils.lua"]'''
+pattern = "if key == 'modify' then"
+position = "before"
+payload = '''
+amount_return_flags["additional_cranks"] = true
+'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = '''=[SMODS _ "src/utils.lua"]'''
+pattern = "if flags.numerator then context.numerator = flags.numerator end"
+position = "before"
+payload = '''
+if flags.additional_cranks then context.amount = context.amount + flags.additional_cranks end
+'''
+match_indent = true

@@ -1,0 +1,204 @@
+[manifest]
+version = "1.0.0"
+dump_lua = true
+priority = 0
+
+[[patches]]
+[patches.pattern]
+target = 'functions/button_callbacks.lua'
+pattern = 'G.STATE = G.STATES.SHOP'
+position = 'at'
+payload = '''
+local overridden_shops = CrissCross.chunks.override_shop()
+if not overridden_shops then
+    local dice_does_something
+    if (G.GAME.crcr_enabled_mechanics or {})["dice"] then
+        if (G.GAME.blind and G.GAME.blind.current_slot == "boss") or ((G.GAME.crcr_extra_dice_shops or 0) > 0) then
+            if not (G.GAME.blind and G.GAME.blind.current_slot == "boss") then
+                G.CONTROLLER.locks.crisscross_keys_dice_shop_open = true
+                G.GAME.crcr_extra_dice_shops = G.GAME.crcr_extra_dice_shops - 1
+                local lost_key = -1
+                for i, v in ipairs(G.GAME.crisscross_keys) do
+                    if v == "crisscrosskey_crcr_keys_dice_key" then
+                        lost_key = i; break
+                    end
+                end
+                removed_key = table.remove(G.GAME.crisscross_keys, lost_key)
+                local final_key = true
+                for i, v in ipairs(G.GAME.crisscross_keys) do
+                    if v == removed_key then final_key = false; break; end
+                end
+                if final_key then
+                    for i, v in ipairs(G.GAME.crisscross_unique_keys) do
+                        if v == removed_key then table.remove(G.GAME.crisscross_unique_keys, i); break; end
+                    end
+                end
+                if lost_key ~= -1 then SMODS.calculate_context({ crcr_key_consumed = true }) end
+
+                local showcase_key = SMODS.create_card { key = "c_crcr_keys_dice_key", area = G.discard, skip_materialize = true }
+                G.E_MANAGER:add_event(Event({
+                  trigger = "after",
+                  delay = 1,
+                  func = function()
+                    G.play:emplace(showcase_key)
+                    return true
+                  end
+                }))
+
+                G.E_MANAGER:add_event(Event({
+                  trigger = "after",
+                  delay = 0.5,
+                  func = function()
+                    showcase_key:juice_up(0.3, 0.3)
+                    play_sound("crcr_unlock_gateway", 1, 0.7)
+                    return true
+                  end
+                }))
+
+                G.E_MANAGER:add_event(Event({
+                  trigger = "after",
+                  delay = 0.5,
+                  func = function()
+                    SMODS.destroy_cards(showcase_key)
+                    G.CONTROLLER.locks.crisscross_keys_dice_shop_open = nil
+                    return true
+                  end
+                }))
+            end
+            G.STATE = G.STATES.CRCR_DICE_SHOP
+            dice_does_something = true
+        elseif next(G.crcr_dice_area.cards) then
+            dice_does_something = true
+            if not G.GAME.crcr_die_autoroll then
+                G.FUNCS.crcr_update_dice_in_play_area()
+            else
+                G.FUNCS.crcr_fake_toggle()
+            end
+        end
+    end
+    if not dice_does_something then
+        if (G.GAME.crcr_enabled_mechanics or {})["keys"] then
+            G.STATE = CrissCross.KEYS.get_gateway_state()
+        else G.STATE = G.STATES.SHOP end
+    end
+end
+'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = 'cardarea.lua'
+pattern = 'if self.ARGS.invisible_area_types[self.config.type] or'
+position = 'after'
+payload = '''(self.config.type == 'hand' and (state == G.STATES.CRCR_DICE_SHOP or state == G.STATES.CRCR_DICE_ROLL)) or '''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = '=[SMODS _ "src/utils.lua"]'
+pattern = '-- TARGET: add your own individual scoring targets'
+position = 'after'
+payload = '''
+if G.crcr_dice_area and G.crcr_dice_area.cards then
+    for _, v in ipairs(G.crcr_dice_area.cards) do
+        if v.ability.crcr_die_current_roll then
+            local face_key = v.ability.crcr_die_current_roll.key
+            local face = CrissCross.Dice.AllFaces[face_key]
+            if face and face.calculate then
+                t[#t + 1] = { object = face, crcr_die = v, scored_card = v }
+            end
+        end
+    end
+end'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = '=[SMODS _ "src/utils.lua"]'
+pattern = 'local eff, triggered = individual.object:calculate(context)'
+position = 'at'
+payload = '''
+local eff, triggered
+if individual.crcr_die then
+    eff, triggered = individual.object:calculate(individual.crcr_die, individual.crcr_die.ability.crcr_face_configs[individual.object.key], context)
+else
+    eff, triggered = individual.object:calculate(context)
+end
+'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = '=[SMODS _ "src/utils.lua"]'
+pattern = '-- TARGET: add your own CardAreas for joker evaluation'
+position = 'after'
+payload = '''
+if G.crcr_dice_area and G.crcr_dice_area.cards then
+    t[#t + 1] = G.crcr_dice_area
+end
+
+if G.play and G.play.cards then
+    for _, v in pairs(G.play.cards) do
+        if v and v.ability and v.ability.set == "crcr_Die" then
+            t[#t + 1] = G.play
+            break
+        end
+    end
+end'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = '=[SMODS _ "src/utils.lua"]'
+pattern = 'if not G.jokers or not G.jokers.cards then return {} end'
+position = 'after'
+payload = '''
+if G.crcr_dice_area and G.crcr_dice_area.cards then
+    for _, v in pairs(G.crcr_dice_area.cards) do
+        if v and type(v) == "table" and v.config.center.key == key and (count_debuffed or not v.debuff) then
+            table.insert(results, v)
+        end
+    end
+end
+'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = 'functions/common_events.lua'
+pattern = 'local area = args.area or G.jokers'
+position = 'after'
+payload = '''if area == G.jokers and card.config.center.set == "crcr_Die" then area = G.crcr_dice_area end'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = '=[SMODS _ "src/utils.lua"]'
+pattern = 'local area = args.area or G.jokers'
+position = 'after'
+payload = '''if area == G.jokers and card.config.center.set == "crcr_Die" then area = G.crcr_dice_area end'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = 'card.lua'
+pattern = '''if (G.play and #G.play.cards > 0) or'''
+position = 'at'
+payload = '''if (G.play and #G.play.cards > 0 and G.STATE ~= G.STATES.CRCR_DICE_ROLL) or'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = '=[SMODS _ "src/ui.lua"]'
+pattern = '''local card = Card(G.your_collection[j].T.x + G.your_collection[j].T.w/2, G.your_collection[j].T.y, G.CARD_W*args.card_scale, G.CARD_H*args.card_scale, G.P_CARDS.empty, (args.center and G.P_CENTERS[args.center]) or center)'''
+position = 'at'
+payload = '''local c_thingy = args.center and G.P_CENTERS[args.center] or center
+local card = Card(G.your_collection[j].T.x + G.your_collection[j].T.w/2, G.your_collection[j].T.y,
+(c_thingy.crcr_on_die_in_collection and G.crcr_DIE_W or G.CARD_W)*args.card_scale, (c_thingy.crcr_on_die_in_collection and G.crcr_DIE_H or G.CARD_H)*args.card_scale,
+G.P_CARDS.empty, (args.center and G.P_CENTERS[args.center]) or center)'''
+match_indent = true
+
+
+
+
+

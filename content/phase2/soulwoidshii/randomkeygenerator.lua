@@ -1,0 +1,1 @@
+local pickwhatkeytobeatstartup = math.random(0, 5)

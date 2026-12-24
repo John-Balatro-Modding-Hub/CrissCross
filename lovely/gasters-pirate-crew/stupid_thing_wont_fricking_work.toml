@@ -1,0 +1,45 @@
+[manifest]
+version = "0.1.0"
+dump_lua = true
+priority = 0
+
+[[patches]]
+[patches.pattern]
+target = 'globals.lua'
+pattern = '''self.I = {'''
+position = 'after'
+payload = '''CRCR_WDG_WHY_WONT_YOU_RENDER_PROPERLY = {},'''
+match_indent = true
+times = 1
+
+[[patches]]
+[patches.pattern]
+target = 'game.lua'
+pattern = '''if self.achievement_notification then'''
+position = 'before'
+payload = '''
+    for k, v in pairs(self.I.CRCR_WDG_WHY_WONT_YOU_RENDER_PROPERLY) do
+        love.graphics.push()
+        v:translate_container()
+        v:draw()
+        love.graphics.pop()
+    end'''
+match_indent = true
+times = 1
+
+
+[[patches]]
+[patches.pattern]
+target = 'game.lua'
+pattern = '''G.under_overlay = false'''
+position = 'before'
+payload = '''
+    if G.crcr_wdg_spoon then
+        love.graphics.push()
+        G.crcr_wdg_spoon:translate_container()
+        G.crcr_wdg_spoon:draw()
+        love.graphics.pop()
+    end'''
+match_indent = true
+times = 1
+

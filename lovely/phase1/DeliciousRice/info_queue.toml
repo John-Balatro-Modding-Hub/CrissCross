@@ -1,0 +1,22 @@
+[manifest]
+version = "1.0.0"
+priority = 0
+
+
+[[patches]]
+[patches.pattern]
+target = 'functions/common_events.lua'
+match_indent = true
+pattern = '''for _, v in ipairs(info_queue) do'''
+position = 'before'
+payload = '''
+if card and CrissCross.Developers.cheekyrotter.can_imbue(card) then info_queue[#info_queue+1] = { key = "crcr_delrice_can_imbue", set = "Other", vars = {card.ability.max_highlighted} } end
+if card and card:has_attribute("crcr_imbue_stackable") then
+    if card.ability and card.ability.max_stacks and card.ability.max_stacks > 1 then
+        info_queue[#info_queue+1] = { key = "crcr_delrice_imbue_stackable_int", set = "Other", vars = {card.ability.max_stacks} } 
+    else
+        info_queue[#info_queue+1] = { key = "crcr_delrice_imbue_stackable", set = "Other"} 
+    end
+end
+if card and card.ability and card.ability.delrice_imbued then info_queue[#info_queue+1] = { key = "crcr_delrice_has_imbued", set = "Other", vars = {#CrissCross.Developers.cheekyrotter.get_imbued_cards(card)} } end
+'''

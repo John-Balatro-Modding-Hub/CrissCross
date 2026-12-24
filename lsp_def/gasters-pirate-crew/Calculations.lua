@@ -1,0 +1,2 @@
+---@class CalcContext: CalcContext
+---@field status_effect_main? boolean Chec if `true` when for status effect's main. Works exactly like an edition, just a little after.

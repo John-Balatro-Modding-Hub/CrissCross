@@ -1,0 +1,41 @@
+[manifest]
+version = "1.0.0"
+dump_lua = true
+priority = 0
+
+[[patches]]
+[patches.pattern]
+target = "cardarea.lua"
+pattern = '''
+function CardArea:align_cards()
+'''
+position = 'after'
+payload = '''if self.config.crcr_wheel_prizes then return end'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = "cardarea.lua"
+pattern = '''
+self.highlighted = {}
+'''
+position = 'after'
+payload = '''self.config.crcr_wheel_prizes = config.crcr_wheel_prizes'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = '''functions/state_events.lua'''
+pattern = '''
+-- TARGET: effects after hand evaluation
+'''
+position = 'after'
+payload = '''
+ G.E_MANAGER:add_event(Event({
+        trigger = 'immediate',
+        func = (function()
+            SMODS.calculate_context({crcr_wheel_after = true})
+        return true end)
+      }))
+'''
+match_indent = true

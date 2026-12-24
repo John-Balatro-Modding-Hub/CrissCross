@@ -1,0 +1,143 @@
+[manifest]
+version = "0.1.0"
+dump_lua = true
+priority = 0
+
+[[patches]]
+[patches.pattern]
+target = "game.lua"
+pattern = '''
+if self.STATE == self.STATES.GAME_OVER then
+    self:update_game_over(dt)
+end
+'''
+position = 'before'
+payload = '''
+if self.STATE == self.STATES.MENU then
+    self:chunks_update_power_star(dt)
+end
+'''
+match_indent = true
+
+[[patches]]
+[patches.pattern]
+target = 'game.lua'
+pattern = '''
+if self.CONTROLLER.dragging.target and self.CONTROLLER.dragging.target ~= self.CONTROLLER.focused.target then
+    love.graphics.push()
+        G.CONTROLLER.dragging.target:translate_container()
+        G.CONTROLLER.dragging.target:draw()
+    love.graphics.pop()
+end
+'''
+position = 'after'
+payload = '''
+if G.crcr_chunks_powerstar then
+    love.graphics.push()
+    G.crcr_chunks_powerstar:translate_container()
+    G.crcr_chunks_powerstar:draw()
+    love.graphics.pop()
+end'''
+match_indent = true
+times = 1
+
+[[patches]]
+[patches.pattern]
+target = 'engine/particles.lua'
+pattern = '''
+self.states.hover.can = false
+self.states.click.can = false
+self.states.collide.can = false
+self.states.drag.can = false
+self.states.release_on.can = false
+'''
+position = 'after'
+payload = '''
+self.world_attach = config.world_attach or false
+--[[
+if self.world_attach then
+    print("particles are world based")
+else
+    print("particles are local")
+end
+]]
+'''
+match_indent = true
+times = 1
+
+[[patches]]
+[patches.pattern]
+target = 'engine/particles.lua'
+pattern = '''
+draw = false,
+dir = math.random()*2*math.pi,
+facing = math.random()*2*math.pi,
+size = math.random()*0.5+0.1,
+age = 0,
+velocity = self.speed*(self.vel_variation*math.random() + (1-self.vel_variation))*0.7,
+r_vel = 0.2*(0.5 - math.random()),
+e_prev = 0,
+e_curr = 0,
+scale = 0,
+visible_scale = 0,
+time = G.TIMERS[self.timer_type],
+colour = pseudorandom_element(self.colours),
+offset = new_offset
+'''
+position = 'after'
+payload = ''',
+origin = self.parent and {
+x = self.T.x - self.padding + new_offset.x, 
+y = self.T.y - self.padding + new_offset.y
+} or 
+{x=0,y=0}
+'''
+match_indent = true
+times = 1
+
+[[patches]]
+[patches.pattern]
+target = 'engine/particles.lua'
+pattern = '''
+prep_draw(self, 1)
+love.graphics.translate(self.T.w/2, self.T.h/2)
+'''
+position = 'before'
+payload = '''
+if self.world_attach then
+    -- normal graphics stuff minus translations
+    love.graphics.push()
+    love.graphics.scale(G.TILESCALE*G.TILESIZE)
+    love.graphics.translate(self.VT.x+self.VT.w/2,self.VT.y+self.VT.h/2)
+    love.graphics.translate(-1.0*self.VT.w*(self.VT.scale)/2 - 0.5,-1.0*self.VT.h*(self.VT.scale)/2)
+    love.graphics.scale(self.VT.scale*1.0)
+    -- particle stuff
+    love.graphics.translate(-self.VT.x - self.VT.w/2, -self.VT.y - self.VT.h/2)
+    for k, v in pairs(self.particles) do
+        if v.draw then 
+            love.graphics.push()
+            love.graphics.setColor(v.colour[1], v.colour[2], v.colour[3], v.colour[4]*alpha*(1-self.fade_alpha))                
+            love.graphics.translate(v.offset.x, v.offset.y)     
+            love.graphics.translate(v.origin.x or 0.0, v.origin.y or 0.0)
+            love.graphics.rotate(v.facing)
+            --love.graphics.rectangle('fill', -v.scale/2, -v.scale/2, v.scale, v.scale) -- origin in the middle
+            local vertices = {}
+            local num = 8
+            for i=0, num-1 do
+                local angle = 360/num * i
+                local scale = v.scale * ((i%2==0) and 0.2 or 0.5)
+                table.insert(vertices, scale * math.cos(math.rad(angle)))
+                table.insert(vertices, scale * -math.sin(math.rad(angle)))
+            end
+            love.graphics.polygon('fill', vertices)
+            love.graphics.pop()
+        end
+    end
+    love.graphics.pop()
+
+    add_to_drawhash(self)
+    self:draw_boundingrect()
+    return
+end'''
+match_indent = true
+times = 1

@@ -1,0 +1,121 @@
+[manifest]
+version = "0.1.0"
+dump_lua = true
+priority = 0
+
+#evil ui (its evil [very evil])
+
+[[patches]]
+[patches.pattern]
+target = 'engine/ui.lua'
+pattern = '''for k, v in ipairs(vertices) do'''
+position = 'before'
+payload = '''
+local parts = {}
+
+if self.config.crcr_wdg_evil_right then
+	parts.top_right = {
+		totw + 0.2 * G.TILESIZE, 0
+	}
+	parts.bottom_right = {
+		totw, toth-ext_up
+	}
+end
+if self.config.crcr_wdg_evil_left then
+	parts.top_left = {
+		-0.2 * G.TILESIZE, 0
+	}
+	parts.bottom_left = {
+		0, toth-ext_up
+	}
+end
+if self.config.crcr_wdg_no_corner_top_left then
+	parts.top_left = {
+		0, 0
+	}
+end
+if self.config.crcr_wdg_no_corner_top_right then
+	parts.top_right = {
+		totw, 0
+	}
+end
+if self.config.crcr_wdg_no_corner_bottom_left then
+	parts.bottom_left = {
+		0, toth-ext_up
+	}
+end
+if self.config.crcr_wdg_no_corner_bottom_right then
+	parts.bottom_right = {
+		totw, toth-ext_up
+	}
+end
+
+if next(parts) then
+	parts = SMODS.merge_defaults(parts, {
+		top_left = {
+			0,4*res-ext_up,
+			1*res,4*res-ext_up,
+			1*res,2*res-ext_up,
+			2*res,2*res-ext_up,
+			2*res,1*res-ext_up,
+			4*res,1*res-ext_up,
+			4*res,0*res-ext_up,
+		},
+		top_right = {
+			subw,0*res-ext_up,
+			subw,1*res-ext_up,
+			subw+2*res,1*res-ext_up,
+			subw+2*res,2*res-ext_up,
+			subw+3*res,2*res-ext_up,
+			subw+3*res,4*res-ext_up,
+			totw,4*res-ext_up,
+		},
+		bottom_right = {
+			totw,subh-ext_up,
+			subw+3*res, subh-ext_up,
+			subw+3*res, subh+2*res-ext_up,
+			subw+2*res, subh+2*res-ext_up,
+			subw+2*res, subh+3*res-ext_up,
+			subw, subh+3*res-ext_up,
+			subw, toth-ext_up,
+		},
+		bottom_left = {
+			4*res, toth-ext_up,
+			4*res, subh+3*res-ext_up,
+			2*res, subh+3*res-ext_up,
+			2*res, subh+2*res-ext_up,
+			1*res, subh+2*res-ext_up,
+			1*res, subh-ext_up,
+			0, subh-ext_up,
+		}
+	})
+	vertices = {subw/2, subh/2-ext_up} -- why do I need this for borders what the actual frick
+	for _, part in ipairs({"top_left", "top_right", "bottom_right", "bottom_left"}) do
+		for _, val in ipairs(parts[part]) do
+			vertices[#vertices + 1] = val
+		end
+	end
+	vertices[#vertices + 1] = vertices[3]
+	vertices[#vertices + 1] = vertices[4]
+end'''
+match_indent = true
+times = 1
+
+
+[[patches]]
+[patches.pattern]
+target = 'engine/ui.lua'
+pattern = '''if k%2 == 1 and v > totw*self.pixellated_rect.progress then v = totw*self.pixellated_rect.progress end'''
+position = 'at'
+payload = '''if k%2 == 1 and v > totw*self.pixellated_rect.progress and not self.config.crcr_wdg_evil_right then v = totw*self.pixellated_rect.progress end'''
+match_indent = true
+times = 1
+
+[[patches]]
+[patches.pattern]
+target = 'engine/ui.lua'
+pattern = '''if v.config and v.config.emboss then'''
+position = 'at'
+payload = '''if v.config and v.config.emboss and not v.config.crcr_wdg_evil_emboss then'''
+match_indent = true
+times = 2
