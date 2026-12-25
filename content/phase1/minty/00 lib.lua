@@ -81,7 +81,7 @@ SMODS.Achievement{
     end,
     hidden_name = true,
     hidden_text = true,
-    reset_on_startup = true -- set to false once mod is released
+    reset_on_startup = false,
 }
 
 --#region functions
