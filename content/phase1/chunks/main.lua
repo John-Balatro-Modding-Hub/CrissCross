@@ -10,8 +10,8 @@ SMODS.Font {
     key = "chunk",
     path = "If you see this string in an error something has gone wrong",
     inject = function(self)
-        local img = love.graphics.newImage(assert(SMODS.NFS.read("data",
-            CrissCross.path .. "/assets/1x/phase1/chunks/star.png")))
+        local img = love.graphics.newImage((assert(SMODS.NFS.read("data",
+            CrissCross.path .. "/assets/1x/phase1/chunks/star.png"))))
         local h = self.render_scale
         local s = h / img:getPixelHeight()
 
