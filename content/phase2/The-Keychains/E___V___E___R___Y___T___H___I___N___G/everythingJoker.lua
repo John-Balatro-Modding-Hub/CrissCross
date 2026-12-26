@@ -144,7 +144,7 @@ SMODS.Joker{
     end,
     crank = function(self,card,source)
         local sae = card.ability.extra
-        sae.souljaboytellem = sae.souljaboytellem + 1
+        sae.souljaboytellem = (sae.souljaboytellem or 0) + 1
         --ty minty :3
         local hatcount = 0
         for _,v in ipairs(G.jokers.cards) do
