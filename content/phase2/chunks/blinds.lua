@@ -115,7 +115,7 @@ SMODS.Blind {
         return { vars = { self.config.trigger_count, localize { type = 'name_text', set = "Other", key = sticker.key } or "Imbued", colours = { sticker.badge_colour } } }
     end,
     calculate = function(self, blind, context)
-        if context.post_trigger and context.other_card:has_attribute("crcr_delrice_imbuing") then
+        if context.post_trigger and (context.other_card.has_attribute and context.other_card:has_attribute("crcr_delrice_imbuing")) then
             chunks.addScore(1)
         end
     end,
