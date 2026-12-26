@@ -96,6 +96,7 @@ SMODS.Joker{
             wheelMaxPlus = 1,
             imbueMax = 15,
             wheelRes = 0,
+            souljaboytellem = 0,
             spriteLoop = {
                 step = 0,
                 nextChangeStep = 25
