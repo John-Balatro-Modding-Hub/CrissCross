@@ -145,7 +145,7 @@ SMODS.Sticker {
 local calcjoker = Card.calculate_joker
 function Card:calculate_joker(context)
     local ret, ret2 = calcjoker(self, context)
-    if ret and ret.crcr_sqx_inject then
+    if type(ret) == "table" and ret.crcr_sqx_inject then
         if self.ability.crcr_inc_dosage then ret.crcr_sqx_inject = ret.crcr_sqx_inject + (self.ability.crcr_inc_dosage.inject_increase/100) end
         if self.ability.crcr_max_dosage then ret.crcr_sqx_inject = ret.crcr_sqx_inject + (self.ability.crcr_max_dosage.inject_increase/100) end
     end
