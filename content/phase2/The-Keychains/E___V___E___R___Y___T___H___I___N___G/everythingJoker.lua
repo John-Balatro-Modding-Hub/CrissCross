@@ -88,6 +88,7 @@ SMODS.Joker{
     crcr_credits = {
         art = {"CrissCross Team"},
         code = "The Proto System",
+		team = "The Keychains",
     },
 
     config = {

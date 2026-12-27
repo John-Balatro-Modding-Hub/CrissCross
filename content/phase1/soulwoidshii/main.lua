@@ -743,8 +743,8 @@ SMODS.Joker {
     perishable_compat = true,
     cost = 5,
     config = { extra = { }, },
-    mechanics = { "atypical_operation", "function" },
-    attributes = { "mult" }, -- how do you do attributes help
+    mechanics = { "atypical_operation" },
+    attributes = { "mult", "function" }, -- how do you do attributes help
     crcr_credits = {
         art = "Marshii",
         code = "Soulware",
@@ -980,18 +980,20 @@ SMODS.Joker {
         end
     end,
     update = function (self, card, dt)
-		local secret = math.floor(9.99*(G.TIMERS.REAL - dt))%8
-        if card.ability.extra.woke_table[1] ~= card.ability.extra.power_round_min or card.ability.extra.woke_table[#card.ability.extra.woke_table] ~= card.ability.extra.power_round_max then
-            card.ability.extra.woke_table = {}
-            for i = card.ability.extra.power_round_min*100, card.ability.extra.power_round_max*100 do
-                card.ability.extra.woke_table[#card.ability.extra.woke_table + 1] = normalize_character_count_of_decimal_numbers(i/100)
+        if self.discovered or card.params.bypass_discovery_center then
+            local secret = math.floor(9.99*(G.TIMERS.REAL - dt))%8
+            if card.ability.extra.woke_table[1] ~= card.ability.extra.power_round_min or card.ability.extra.woke_table[#card.ability.extra.woke_table] ~= card.ability.extra.power_round_max then
+                card.ability.extra.woke_table = {}
+                for i = card.ability.extra.power_round_min*100, card.ability.extra.power_round_max*100 do
+                    card.ability.extra.woke_table[#card.ability.extra.woke_table + 1] = normalize_character_count_of_decimal_numbers(i/100)
+                end
+            end
+            if card.ability.secret ~= secret then
+                card.children.center:set_sprite_pos({ x = math.random(0, 7), y = 0})
+                card.ability.secret = secret
+                card.ability.extra.selected_number = card.ability.extra.woke_table[math.random(1, #card.ability.extra.woke_table)]
+                card.ability.extra.selected_name = card.ability.extra.name_table[math.random(1, #card.ability.extra.name_table)]
             end
         end
-		if card.ability.secret ~= secret then
-			card.children.center:set_sprite_pos({ x = math.random(0, 7), y = 0})
-			card.ability.secret = secret
-            card.ability.extra.selected_number = card.ability.extra.woke_table[math.random(1, #card.ability.extra.woke_table)]
-            card.ability.extra.selected_name = card.ability.extra.name_table[math.random(1, #card.ability.extra.name_table)]
-		end
 	end
 }

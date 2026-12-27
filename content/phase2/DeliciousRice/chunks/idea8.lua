@@ -8,7 +8,7 @@ SMODS.Joker {
         team = { "Delicious Rice" }
     },
 
-    mechanics = {'wheel', 'chunks_alt_blinds'},
+    mechanics = {'delrice_imbue', 'chunks_alt_blinds'},
     attributes = {"crcr_delrice_imbuing", "mult", "xmult", "economy"},
     config = {max_highlighted = 5, extra = {mult = 3, mult2 = 6, xmult = 1.5, dollars = 3, ret = {}}},
     rarity = 1,

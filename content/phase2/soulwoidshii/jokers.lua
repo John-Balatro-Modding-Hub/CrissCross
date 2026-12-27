@@ -240,7 +240,7 @@ SMODS.Joker {
     perishable_compat = true,
     cost = 6,
     config = { extra = { one = 1, log = 2 }, },
-    mechanics = { "atypical_operation", "hats" },
+    mechanics = { "atypical_operation", "keys" },
     attributes = { }, -- how do you do attributes help
     crcr_credits = {
         art = "Marshii",
@@ -273,7 +273,7 @@ SMODS.Joker {
     cost = 8,
     gear_pos = { 0.5, 0 },
     config = { extra = { basebase = 10, baselower = 0.08, minbase = 4 }, contraption = true },
-    mechanics = { "atypical_operation", "hats" },
+    mechanics = { "atypical_operation", "contraptions" },
     attributes = { }, -- how do you do attributes help
     crcr_credits = {
         art = "Marshii",

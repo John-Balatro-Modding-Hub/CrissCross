@@ -348,6 +348,7 @@ SMODS.Blind {
 	key = 'sqx_lie',
 	atlas = 'sqx_p1_blinds',
 	pos = { x = 0, y = 0 },
+    mechanics = { "inject" },
 	dollars = 5,
 	mult = 2,
 	boss = { min = 5 },
