@@ -30,7 +30,6 @@ SMODS.Joker {
         if G.GAME.crcr_enabled_mechanics and G.GAME.crcr_enabled_mechanics.chunks_alt_blinds then
             key = self.key .. "_alt"
         end
-        local blind = G.P_BLINDS["bl_crcr_chunks_alt_machine"]
         info_queue[#info_queue + 1] = blind
         return {
             vars = { card.ability.extra.cranks, localize { type = 'name_text', set = "Blind", key = blind.key }, colours = { blind.boss_colour or G.C.FILTER } },
