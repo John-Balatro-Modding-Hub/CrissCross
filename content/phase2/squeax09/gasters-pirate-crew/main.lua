@@ -124,6 +124,45 @@ CrissCross.WingGaster.Status{
 	},
 }
 
+SMODS.SpriteStep {
+	key = "accelerated",
+	order = 2,
+	func = function(self, image, quad, sprite)
+		love.graphics.setColor(1, 0.686, 0, 1)
+		love.graphics.draw(image,quad,0,0)
+	end,
+	should_apply = function(self, sprite)
+		local card = sprite.parent or sprite.role.major
+		return card and card.facing == "front" and (CrissCross.WingGaster.get_status_data(card, "crcr_wdg_s_sqx_accel"))
+	end
+}
+
+SMODS.SpriteStep {
+	key = "bouncy",
+	order = 2,
+	func = function(self, image, quad, sprite)
+		love.graphics.setColor(0, 0.733, 1, 1)
+		love.graphics.draw(image,quad,0,0)
+	end,
+	should_apply = function(self, sprite)
+		local card = sprite.parent or sprite.role.major
+		return card and card.facing == "front" and (CrissCross.WingGaster.get_status_data(card, "crcr_wdg_s_sqx_bouncy"))
+	end
+}
+
+SMODS.SpriteStep {
+	key = "inverted",
+	order = 2,
+	func = function(self, image, quad, sprite)
+		love.graphics.setColor(0.7, 0.7, 0.7, 1)
+		love.graphics.draw(image,quad,0,0)
+	end,
+	should_apply = function(self, sprite)
+		local card = sprite.parent or sprite.role.major
+		return card and card.facing == "front" and (CrissCross.WingGaster.get_status_data(card, "crcr_wdg_s_sqx_inverted"))
+	end
+}
+
 CrissCross.WingGaster.Potion{ -- Accelerated | Propulsion Gel
 	key = "sqx_propulsion",
 	atlas = "sqx_potions",
@@ -133,7 +172,7 @@ CrissCross.WingGaster.Potion{ -- Accelerated | Propulsion Gel
 		art = 'squeax09',
 		code = 'squeax09',
 	},
-	cauldron_colours = {HEX("f2ccb3"), G.C.SQX_INJECT_ORANGE}
+	cauldron_colours = {HEX("f2ccb3"), mix_colours(HEX("f2ccb3"), G.C.SQX_INJECT_ORANGE, .9), G.C.SQX_INJECT_ORANGE}
 }
 
 CrissCross.WingGaster.Potion{ -- Bouncy | Repulsion Gel
@@ -145,7 +184,7 @@ CrissCross.WingGaster.Potion{ -- Bouncy | Repulsion Gel
 		art = 'squeax09',
 		code = 'squeax09',
 	},
-	cauldron_colours = {HEX("79d0ff"), G.C.SQX_INJECT_BLUE}
+	cauldron_colours = {HEX("79d0ff"), mix_colours(HEX("79d0ff"), G.C.SQX_INJECT_BLUE, .9), G.C.SQX_INJECT_BLUE}
 }
 
 CrissCross.WingGaster.Potion{ -- Inverted | Conversion Gel
@@ -157,5 +196,5 @@ CrissCross.WingGaster.Potion{ -- Inverted | Conversion Gel
 		art = 'squeax09',
 		code = 'squeax09',
 	},
-	cauldron_colours = {HEX("a1a1a1"), HEX("9f9f9f")}
+	cauldron_colours = {HEX("b4b4b4"), HEX("a1a1a1"), HEX("9f9f9f")}
 }
