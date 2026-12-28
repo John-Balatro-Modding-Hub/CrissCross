@@ -50,6 +50,18 @@ for k, v in pairs(_boosters) do
                 attributes = {"crcr_delrice_imbuing"}
             }
         end,
+        in_pool = function (self, args)
+            local pool = SMODS.create_poll_pool({"crcr_delrice_imbuing"}, {types={"Joker"}, type="Joker", attributes={"crcr_delrice_imbuing"}, allow_duplicates=true})
+            local unavailable = 0
+            for ii,vv in ipairs(pool) do
+                if vv.key == "UNAVAILABLE" then
+                    unavailable = unavailable + 1
+                end
+            end
+            local size = self.config.extra + (G.GAME.modifiers.booster_size_mod or 0)
+
+            return (#pool - unavailable) >= size
+        end
     }
 end
 
