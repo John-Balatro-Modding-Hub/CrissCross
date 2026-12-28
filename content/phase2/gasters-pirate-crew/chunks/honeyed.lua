@@ -35,7 +35,7 @@ CrissCross.WingGaster.Status{
                         if cd ~= card then
 							SMODS.calculate_effect({
 								func = function ()
-                            		cd.ability.perma_mult = data.config.addmult
+                            		cd.ability.perma_mult = (cd.ability.perma_mult or 0) + data.config.addmult
 								end,
 								message = localize('k_upgrade_ex'),
 							}, cd)
