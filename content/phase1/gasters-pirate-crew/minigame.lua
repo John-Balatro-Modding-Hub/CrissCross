@@ -468,7 +468,7 @@ function CrissCross.WingGaster.end_brewing()
     }
     G.crcr_wdg_brewery_game.alignment.offset.y = G.ROOM.T.y + 29
     G.crcr_wdg_spoon.T.y = G.crcr_wdg_spoon.T.y - G.crcr_wdg_spoon.T.h / 2 - ((0.8-(G.hand.T.y - G.jokers.T.y) + G.crcr_wdg_brewery_game.T.h) - (G.ROOM.T.y + 29)) - 5
-    local card = SMODS.add_card{key = G.GAME.crcr_wdg_output.key, no_edition = true, area = G.play}
+    local card = SMODS.add_card{key = G.GAME.crcr_wdg_output.key, no_edition = true, area = G.play, bypass_discovery_center = true, bypass_discovery_ui = true}
     local target_status = G.P_CENTERS[G.P_CENTERS[G.GAME.crcr_wdg_output.key].config.status]
     local min = math.min
     if type(target_status.can_overlevel) == "boolean" and target_status.can_overlevel then min = function(a) return a end end
